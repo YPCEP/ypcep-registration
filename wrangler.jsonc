@@ -1,0 +1,18 @@
+{
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "ypcep-registration",
+    "main": ".open-next/worker.js",
+    "compatibility_date": "2026-12-08",
+    "compatibility_flags": ["nodejs_compat"],
+    "assets": {
+        "directory": ".open-next/assets",
+        "binding": "ASSETS"
+    },
+    "keep_vars": true,
+    "vars": {
+        "S3_BUCKET_NAME": "ypmanager",
+        "S3_ENDPOINT": "https://s3.us-east-005.backblazeb2.com",
+        "S3_PUBLIC_ROOT": "https://cdn.ypcep.org",
+        "S3_REGION": "us-east-005"
+    }
+}

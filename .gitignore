@@ -15,9 +15,11 @@
 # testing
 /coverage
 
-# next.js
+# next.js and artifacts
 /.next/
-/out/
+/.open-next/
+/.wrangler/
+/dist/
 
 # production
 /build
