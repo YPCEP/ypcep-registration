@@ -1,9 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-    cacheComponents: true,
-    agentRules: false,
-    partialPrefetching: true,
     turbopack: {
         rules: {
             "*.css": {
@@ -11,7 +8,9 @@ const nextConfig: NextConfig = {
                 as: "*.css"
             }
         }
-    }
+    },
+
+    reactStrictMode: true
 };
 
 export default nextConfig;
