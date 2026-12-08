@@ -42,4 +42,9 @@ const storageRemove = (key: string): void => {
     window.localStorage.removeItem(key);
 };
 
-export { storageGet, storageRemove, storageSet };
+const storageSubscribe = (callback: () => void) => {
+    window.addEventListener("storage", callback);
+    return () => window.removeEventListener("storage", callback);
+};
+
+export { storageGet, storageRemove, storageSet, storageSubscribe };

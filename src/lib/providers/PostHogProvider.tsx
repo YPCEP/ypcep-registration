@@ -2,14 +2,17 @@
 
 import posthog from "posthog-js";
 import { PostHogProvider as PHProvider } from "posthog-js/react";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useSyncExternalStore } from "react";
 
 import { HStack } from "@/components/features/Flex";
 import { Button } from "@/components/ui/button";
-import { storageGet, storageSet } from "@/lib/data/local";
+import { storageGet, storageSet, storageSubscribe } from "@/lib/data/local";
+
+const getSnapshot = () => storageGet<boolean>("showBanner") ?? true;
+const getServerSnapshot = () => false;
 
 const ConsentBanner = () => {
-  const [showBanner, setShowBanner] = useState<boolean>(storageGet<boolean>("showBanner") || true);
+  const showBanner = useSyncExternalStore(storageSubscribe, getSnapshot, getServerSnapshot);
 
   const handleChoice = async (choice: boolean) => {
     if (choice) {
@@ -18,7 +21,7 @@ const ConsentBanner = () => {
       posthog.opt_out_capturing(); // Default if unsent anyway
     }
     storageSet("showBanner", false);
-    setShowBanner(false);
+    window.dispatchEvent(new Event("storage")); // Triggers useSyncExternalStore to re-render
   };
 
   return (
