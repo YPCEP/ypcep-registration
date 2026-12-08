@@ -214,7 +214,12 @@ const Form = ({ state }: { state: FormState }) => {
             <div>
               <CircleX size={18} />
             </div>
-            <span className="text-left">{state.error}</span>
+            <span
+              className="text-left"
+              data-testid="form-error"
+            >
+              {state.error}
+            </span>
           </HStack>
         )}
 
