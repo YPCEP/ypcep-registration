@@ -1,0 +1,74 @@
+services:
+    e2e:
+        build:
+            dockerfile: tests.Dockerfile
+        container_name: ypcep-registration-e2e
+        restart: no
+        environment:
+            URL_ROOT: "http://ypcep-registration-ui:3000"
+        volumes:
+            - "./test-results:/app/test-results"
+        depends_on:
+            ui:
+                condition: service_healthy
+
+    ui:
+        build:
+            dockerfile: Dockerfile
+        container_name: ypcep-registration-ui
+        restart: no
+        environment:
+            DB_HOST: ypcep-registration-postgres
+            DB_PASSWORD: "devdbpassword"
+            S3_PUBLIC_ROOT: "http://ypcep-registration-s3:7070/manager-storage"
+            S3_ENDPOINT: "http://ypcep-registration-s3:7070"
+            S3_BUCKET_NAME: "manager-storage"
+            S3_ACCESS_ID: "devs3user"
+            S3_ACCESS_KEY: "devs3password"
+            S3_REGION: us-east-1
+        healthcheck:
+            test: "wget -q -O - http://ypcep-registration-ui:3000/health"
+            interval: 3s
+            timeout: 5s
+            retries: 5
+        depends_on:
+            postgres:
+                condition: service_healthy
+            s3:
+                condition: service_healthy
+
+    postgres:
+        image: pgvector/pgvector:pg18
+        container_name: ypcep-registration-postgres
+        restart: no
+        shm_size: 128mb
+        environment:
+            POSTGRES_PASSWORD: "devdbpassword"
+        volumes:
+            - "./scripts/seed.sql:/docker-entrypoint-initdb.d/seed.sql" # Init with db seed script.
+        healthcheck:
+            test: ["CMD", "pg_isready", "-U", "postgres"]
+            interval: 3s
+            timeout: 5s
+            retries: 5
+
+    s3:
+        image: versity/versitygw
+        container_name: ypcep-registration-s3
+        command: "posix /data --health /health"
+        entrypoint: ["/bin/sh", "-c", 'mkdir -p /data/manager-storage && exec /usr/local/bin/versitygw "$$@"', "--"] # Create data dir first.
+        restart: no
+        environment:
+            ROOT_ACCESS_KEY: "devs3user"
+            ROOT_SECRET_KEY: "devs3password"
+            VGW_BACKEND: posix
+            VGW_BACKEND_ARGS: /data
+            VGW_HEALTH: /health
+            # The browser PUTs files directly to S3, so the gateway must answer the
+            # cross-origin preflight from the UI container.
+            VGW_CORS_ALLOW_ORIGIN: "http://ypcep-registration-ui:3000"
+        healthcheck:
+            test: "wget -q -O - http://ypcep-registration-s3:7070/health"
+            interval: 3s
+            timeout: 5s
+            retries: 5

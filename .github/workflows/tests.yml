@@ -1,0 +1,22 @@
+name: E2E tests
+
+on:
+    pull_request:
+        branches: ["main"]
+
+jobs:
+    e2e:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+
+            - name: Start services and run tests
+              run: |
+                  docker compose -f docker-compose.tests.yaml up --abort-on-container-exit --exit-code-from e2e --build
+
+            - name: Clean up Docker Compose services
+              if: always()
+              run: |
+                  docker compose -f docker-compose.tests.yaml down -v --remove-orphans
