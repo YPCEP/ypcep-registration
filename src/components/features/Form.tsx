@@ -214,7 +214,12 @@ const Form = ({ state }: { state: FormState }) => {
             <div>
               <CircleX size={18} />
             </div>
-            <span className="text-left">{state.error}</span>
+            <span
+              className="text-left"
+              data-testid="form-error"
+            >
+              {state.error}
+            </span>
           </HStack>
         )}
 
@@ -413,16 +418,23 @@ const StatefulForm = ({
     }
 
     // If action returns an error, we show it.
-    action(captchaToken, formData).then((data) => {
-      if (typeof data === "string") {
-        setError(data);
-      } else {
-        // Clear local storage and reset fields when form submission succeeds.
-        if (storageKey) {
-          storageRemove(storageKey);
+    action(captchaToken, formData)
+      .then((data) => {
+        if (typeof data === "string") {
+          setError(data);
+        } else {
+          // Clear local storage and reset fields when form submission succeeds.
+          if (storageKey) {
+            storageRemove(storageKey);
+          }
         }
-      }
-    });
+      })
+      .catch((error) => {
+        // Surface unexpected failures (e.g. a rejected server action or upload) instead of
+        // leaving the form silently stuck with no feedback.
+        console.error("Form submission failed.", error);
+        setError("Something went wrong while submitting the form. Please try again.");
+      });
   };
 
   if (!data) {

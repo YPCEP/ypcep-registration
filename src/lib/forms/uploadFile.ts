@@ -6,18 +6,25 @@ browser avoids routing the file bytes through a server action, which is subject 
 limits. Returns the public URL on success, or undefined if the upload failed.
  */
 const uploadFile = async (file: File): Promise<string | undefined> => {
-    const { url, publicUrl } = await getSignedUploadUrl(file.name);
+    try {
+        const { url, publicUrl } = await getSignedUploadUrl(file.name);
 
-    const response = await fetch(url, {
-        method: "PUT",
-        body: file
-    });
+        const response = await fetch(url, {
+            method: "PUT",
+            body: file
+        });
 
-    if (!response.ok) {
+        if (!response.ok) {
+            return undefined;
+        }
+
+        return publicUrl;
+    } catch (error) {
+        // A network error or CORS rejection makes fetch throw. Treat it the same as a
+        // failed response so the form can show an upload error instead of hanging.
+        console.error("File upload failed.", error);
         return undefined;
     }
-
-    return publicUrl;
 };
 
 export { uploadFile };
