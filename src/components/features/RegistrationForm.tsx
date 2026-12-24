@@ -39,12 +39,12 @@ const RegistrationForm = ({
         return "Attached files must be in PDF format.";
       }
 
-      const publicUrl = await uploadFile(value);
-      if (!publicUrl) {
+      if (!(await uploadFile(value))) {
         return "Could not upload your attached file. Please try again.";
       }
 
-      data[name] = publicUrl;
+      // Attachment links should not be stored in the data, since they are prone to breaking.
+      delete data[name];
     }
 
     const error = await submitForm(captchaToken, data as Record<string, string>, role);
