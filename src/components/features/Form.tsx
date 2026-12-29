@@ -242,7 +242,7 @@ const Form = ({ state }: { state: FormState }) => {
           <small className="max-w-140 text-left">
             The information you provide in your submission will be handled in accordance with our{" "}
             <Link
-              href="/privacy-policy"
+              href="https://ypcep.org/privacy-policy"
               className="text-accent"
               target="_blank"
             >

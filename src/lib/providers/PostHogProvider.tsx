@@ -37,7 +37,8 @@ const ConsentBanner = () => {
               We use cookies and similar technologies to analyze site performance and fix bugs. This helps us improve
               our service. You can change your choice at any time. For more information, please see our&nbsp;
               <a
-                href="/privacy-policy" // This exists in prod if our domain root is `byums-mentoring.byu.edu`.
+                href="https://ypcep.org/privacy-policy"
+                target="_blank"
                 className="underline hover:text-theme-accent"
               >
                 Privacy Policy
