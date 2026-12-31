@@ -1,0 +1,6 @@
+# https://developers.cloudflare.com/workers/static-assets/headers
+# https://opennext.js.org/cloudflare/caching#static-assets-caching
+
+# 1 day for all compiled assets.
+/_next/static/*
+  Cache-Control: public,max-age=86400,immutable
