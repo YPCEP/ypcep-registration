@@ -69,6 +69,7 @@ const RegistrationForm = ({
             >
               <VStack align="center">
                 <Image
+                  unoptimized
                   src="/images/YPCEP_LOGO.png"
                   alt="YPCEP Logo"
                   width={100}
